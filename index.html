@@ -10,19 +10,42 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: #f4f6f9;
       margin: 0;
-      padding: 20px;
+      padding: 0 16px 32px;
       color: #1f2937;
     }
+    nav {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 0;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+    nav a {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      background: #e5e7eb;
+    }
+    nav a.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
     .container {
-      max-width: 680px;
-      margin: 24px auto;
+      max-width: 820px;
+      margin: 8px auto 0;
       background: #ffffff;
-      padding: 28px;
+      padding: 26px;
       border-radius: 12px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     }
     h1 {
-      margin-top: 0;
+      margin: 0 0 6px;
       font-size: 24px;
       color: #111827;
       text-align: center;
@@ -31,10 +54,15 @@
       text-align: center;
       color: #6b7280;
       font-size: 14px;
-      margin-top: -10px;
-      margin-bottom: 24px;
+      margin: 0 0 24px;
     }
-    .group { margin-bottom: 22px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .group { margin-bottom: 20px; }
     label {
       display: flex;
       justify-content: space-between;
@@ -56,6 +84,28 @@
       accent-color: #2563eb;
       cursor: pointer;
     }
+    .chart-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f9fafb;
+      padding: 16px;
+      border-radius: 10px;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #374151;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
     .results {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -63,7 +113,7 @@
       background: #eff6ff;
       padding: 18px;
       border-radius: 10px;
-      margin-top: 24px;
+      margin-top: 20px;
       text-align: center;
     }
     .box span {
@@ -76,50 +126,114 @@
       font-size: 18px;
       color: #1d4ed8;
     }
+    h2 {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      color: #111827;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+      color: #374151;
+    }
     .note {
       font-size: 12px;
       color: #6b7280;
       text-align: center;
       margin-top: 18px;
     }
-    @media (max-width: 520px) {
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
       .results { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <nav>
+    <a href="index.html" class="active">EMI Calculator</a>
+    <a href="sip.html">SIP Calculator</a>
+    <a href="gst.html">GST Calculator</a>
+  </nav>
+
   <div class="container">
     <h1>Loan EMI Calculator (₹)</h1>
-    <p class="subtitle">Calculate monthly EMI for Home, Car &amp; Personal Loans</p>
+    <p class="subtitle">Calculate monthly EMI, interest breakup &amp; yearly schedule</p>
 
-    <div class="group">
-      <label for="amountNum">
-        Loan Amount (₹)
-        <input type="number" id="amountNum" value="500000" min="10000" max="50000000" />
-      </label>
-      <input type="range" id="amountRange" min="10000" max="10000000" step="10000" value="500000" />
-    </div>
+    <div class="grid">
+      <div>
+        <div class="group">
+          <label for="amountNum">
+            Loan Amount (₹)
+            <input type="number" id="amountNum" value="500000" min="10000" max="50000000" />
+          </label>
+          <input type="range" id="amountRange" min="10000" max="10000000" step="10000" value="500000" />
+        </div>
 
-    <div class="group">
-      <label for="rateNum">
-        Interest Rate (% p.a.)
-        <input type="number" id="rateNum" value="9.5" min="1" max="30" step="0.1" />
-      </label>
-      <input type="range" id="rateRange" min="5" max="24" step="0.1" value="9.5" />
-    </div>
+        <div class="group">
+          <label for="rateNum">
+            Interest Rate (% p.a.)
+            <input type="number" id="rateNum" value="9.5" min="1" max="30" step="0.1" />
+          </label>
+          <input type="range" id="rateRange" min="5" max="24" step="0.1" value="9.5" />
+        </div>
 
-    <div class="group">
-      <label for="tenureNum">
-        Loan Tenure (Years)
-        <input type="number" id="tenureNum" value="5" min="1" max="30" />
-      </label>
-      <input type="range" id="tenureRange" min="1" max="30" step="1" value="5" />
+        <div class="group">
+          <label for="tenureNum">
+            Loan Tenure (Years)
+            <input type="number" id="tenureNum" value="5" min="1" max="30" />
+          </label>
+          <input type="range" id="tenureRange" min="1" max="30" step="1" value="5" />
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="60" fill="none" stroke="#f59e0b" stroke-width="24" />
+          <circle id="principalArc" cx="85" cy="85" r="60" fill="none" stroke="#2563eb" stroke-width="24"
+                  stroke-dasharray="376.99" stroke-dashoffset="0" transform="rotate(-90 85 85)" />
+          <text id="chartPercent" x="85" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">0%</text>
+        </svg>
+        <div class="legend">
+          <span><i class="dot" style="background:#2563eb;"></i>Principal</span>
+          <span><i class="dot" style="background:#f59e0b;"></i>Interest</span>
+        </div>
+      </div>
     </div>
 
     <div class="results">
       <div class="box"><span>Monthly EMI</span><strong id="emiVal">₹0</strong></div>
       <div class="box"><span>Total Interest</span><strong id="interestVal">₹0</strong></div>
       <div class="box"><span>Total Payment</span><strong id="totalVal">₹0</strong></div>
+    </div>
+
+    <h2>Year-by-Year Repayment Schedule</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Principal Paid</th>
+            <th>Interest Paid</th>
+            <th>Total Payment</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
     </div>
 
     <p class="note">Results are indicative estimates rounded to the nearest rupee.</p>
@@ -131,15 +245,16 @@
       ['rateNum', 'rateRange'],
       ['tenureNum', 'tenureRange']
     ];
+    const CIRCUMFERENCE = 2 * Math.PI * 60;
 
     function formatINR(num) {
-      return '₹' + Math.round(num).toLocaleString('en-IN');
+      return '₹' + Math.round(Math.max(0, num)).toLocaleString('en-IN');
     }
 
     function calculateEMI() {
       const P = parseFloat(document.getElementById('amountNum').value) || 0;
       const annualRate = parseFloat(document.getElementById('rateNum').value) || 0;
-      const years = parseFloat(document.getElementById('tenureNum').value) || 0;
+      const years = Math.max(1, Math.min(30, parseInt(document.getElementById('tenureNum').value, 10) || 1));
 
       const r = annualRate / 12 / 100;
       const n = years * 12;
@@ -150,11 +265,49 @@
       }
 
       const totalPayment = emi * n;
-      const totalInterest = totalPayment - P;
+      const totalInterest = Math.max(0, totalPayment - P);
 
       document.getElementById('emiVal').textContent = formatINR(emi);
       document.getElementById('interestVal').textContent = formatINR(totalInterest);
       document.getElementById('totalVal').textContent = formatINR(totalPayment);
+
+      // Update Donut Chart
+      const principalRatio = totalPayment > 0 ? P / totalPayment : 1;
+      const arc = document.getElementById('principalArc');
+      arc.setAttribute('stroke-dasharray', CIRCUMFERENCE.toFixed(2));
+      arc.setAttribute('stroke-dashoffset', (CIRCUMFERENCE * (1 - principalRatio)).toFixed(2));
+      document.getElementById('chartPercent').textContent = Math.round(principalRatio * 100) + '%';
+
+      // Build Year-by-Year Amortization Schedule
+      const tbody = document.getElementById('scheduleBody');
+      tbody.innerHTML = '';
+      let balance = P;
+
+      for (let yr = 1; yr <= years; yr++) {
+        let yrPrincipal = 0;
+        let yrInterest = 0;
+
+        for (let m = 1; m <= 12; m++) {
+          if (balance <= 0) break;
+          const interestForMonth = balance * r;
+          let principalForMonth = emi - interestForMonth;
+          if (principalForMonth > balance) principalForMonth = balance;
+
+          yrInterest += interestForMonth;
+          yrPrincipal += principalForMonth;
+          balance -= principalForMonth;
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>Year ${yr}</td>
+          <td>${formatINR(yrPrincipal)}</td>
+          <td>${formatINR(yrInterest)}</td>
+          <td>${formatINR(yrPrincipal + yrInterest)}</td>
+          <td>${formatINR(balance)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
     }
 
     pairs.forEach(([numId, rangeId]) => {
