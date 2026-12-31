@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GST Calculator - Add or Remove GST (India)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0 16px 32px;
+      color: #1f2937;
+    }
+    nav {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 0;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+    nav a {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      background: #e5e7eb;
+    }
+    nav a.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .container {
+      max-width: 820px;
+      margin: 8px auto 0;
+      background: #ffffff;
+      padding: 26px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: #111827;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+      margin: 0 0 24px;
+    }
+    .mode-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .mode-btn {
+      padding: 9px 18px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    .group { margin-bottom: 20px; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    input[type="number"] {
+      width: 160px;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 15px;
+      text-align: right;
+    }
+    .slabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .slab-btn {
+      padding: 8px 16px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+    }
+    .slab-btn.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .results {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: #eff6ff;
+      padding: 18px;
+      border-radius: 10px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    .box span {
+      display: block;
+      font-size: 13px;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+    .box strong {
+      font-size: 18px;
+      color: #1d4ed8;
+    }
+    .note {
+      font-size: 12px;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 18px;
+    }
+    @media (max-width: 640px) {
+      .results { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">EMI Calculator</a>
+    <a href="sip.html">SIP Calculator</a>
+    <a href="gst.html" class="active">GST Calculator</a>
+  </nav>
+
+  <div class="container">
+    <h1>GST Calculator (₹)</h1>
+    <p class="subtitle">Instantly calculate GST exclusive or GST inclusive amounts</p>
+
+    <div class="mode-toggle">
+      <button type="button" class="mode-btn active" data-mode="add">Add GST (Exclusive)</button>
+      <button type="button" class="mode-btn" data-mode="remove">Remove GST (Inclusive)</button>
+    </div>
+
+    <div class="group">
+      <label for="gstAmount">
+        Amount (₹)
+        <input type="number" id="gstAmount" value="10000" min="0" step="any" />
+      </label>
+    </div>
+
+    <div class="group">
+      <label>GST Rate (%)</label>
+      <div class="slabs">
+        <button type="button" class="slab-btn" data-rate="5">5%</button>
+        <button type="button" class="slab-btn" data-rate="12">12%</button>
+        <button type="button" class="slab-btn active" data-rate="18">18%</button>
+        <button type="button" class="slab-btn" data-rate="28">28%</button>
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="box"><span>Net Amount</span><strong id="netVal">₹0.00</strong></div>
+      <div class="box"><span>GST Amount</span><strong id="gstVal">₹0.00</strong></div>
+      <div class="box"><span>Total Amount</span><strong id="totalVal">₹0.00</strong></div>
+    </div>
+
+    <p class="note">For intra-state sales, GST splits equally into CGST and SGST.</p>
+  </div>
+
+  <script>
+    let mode = 'add';
+    let rate = 18;
+
+    function formatINR(num) {
+      return '₹' + Math.max(0, num).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function calculateGST() {
+      const amount = parseFloat(document.getElementById('gstAmount').value) || 0;
+      let netAmount = 0;
+      let gstAmount = 0;
+      let totalAmount = 0;
+
+      if (mode === 'add') {
+        netAmount = amount;
+        gstAmount = (amount * rate) / 100;
+        totalAmount = amount + gstAmount;
+      } else {
+        totalAmount = amount;
+        netAmount = amount / (1 + rate / 100);
+        gstAmount = totalAmount - netAmount;
+      }
+
+      document.getElementById('netVal').textContent = formatINR(netAmount);
+      document.getElementById('gstVal').textContent = formatINR(gstAmount);
+      document.getElementById('totalVal').textContent = formatINR(totalAmount);
+    }
+
+    document.getElementById('gstAmount').addEventListener('input', calculateGST);
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.dataset.mode;
+        calculateGST();
+      });
+    });
+
+    document.querySelectorAll('.slab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.slab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        rate = parseFloat(btn.dataset.rate);
+        calculateGST();
+      });
+    });
+
+    calculateGST();
+  </script>
+</body>
+</html>
